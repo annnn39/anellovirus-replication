@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anellovirus Replication Cycle by Le Nha Phuong Nguyen</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#243354;background:#f4f6ff}
+*{box-sizing:border-box}body{margin:0;padding:22px}.app{max-width:850px;margin:auto}
+header{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(22px,4vw,32px);margin:0 0 5px}.muted{color:#687694;font-size:13px}
+.pill{background:#e4eafa;border-radius:20px;padding:8px 12px;font-size:12px;font-weight:bold}
+.progress{height:7px;background:#dce3f2;border-radius:10px;margin:18px 0;overflow:hidden}
+.fill{height:100%;width:0;background:#668bd0;transition:width .3s}
+.scene{background:linear-gradient(145deg,#e8f2ff,#f0eaff);border:1px solid #b9c9ed;border-radius:16px;overflow:hidden}
+svg{display:block;width:100%;height:auto;min-height:230px;animation:sceneIn .65s ease both}
+@keyframes sceneIn{from{opacity:.15;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){svg{animation:none}}
+.lbl{font:bold 12px Arial;fill:#28365c}.call{stroke:#344b80;stroke-width:1.6;fill:none}
+.bubble{fill:#fff;stroke:#a9bce9;stroke-width:1}
+.info{background:white;border:1px solid #dce2ee;border-radius:12px;padding:15px;margin-top:14px;line-height:1.55}
+h2{font-size:21px;margin:0 0 8px}.controls{display:flex;gap:10px;margin-top:13px}
+button{border:0;border-radius:10px;padding:12px 18px;font-weight:bold;font-size:15px;cursor:pointer}
+.primary{background:#345d9c;color:white;flex:1}.secondary{background:white;border:1px solid #cbd4e4;color:#263858;min-width:100px}
+button:disabled{opacity:.35;cursor:default}
+footer{text-align:center;font-size:12px;color:#687694;margin-top:12px}
+@media(max-width:500px){body{padding:12px}.lbl{font-size:13px}.controls button{padding:11px 10px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div><h1>Anellovirus Replication Cycle by Le Nha Phuong Nguyen</h1><div class="muted">Follow the virus through the host cell, one step at a time.</div></div><span class="pill">INTERACTIVE SCIENCE MODEL</span></header>
+<div style="display:flex;justify-content:space-between;margin-top:18px;font-size:13px;font-weight:bold"><span id="stageNo">STAGE 1</span><span id="stageName">Transmission</span></div>
+<div class="progress"><div class="fill" id="progress"></div></div>
+<div class="scene"><svg id="picture" viewBox="0 0 540 310" role="img" aria-label="Illustration of anellovirus replication"></svg></div>
+<section class="info"><h2 id="title">1. Transmission</h2><div id="description"></div></section>
+<div class="controls"><button class="secondary" id="play">Ⅱ Pause animation</button><button class="secondary" id="restart">↻ Restart</button></div>
+<div class="muted" style="text-align:center;margin-top:8px">Automatically moves through each stage • about 6 seconds per stage</div>
+<footer>Labels are placed inside the illustration. Simplified scientific diagrams; not to scale.</footer>
+</main>
+<script>
+const stages=[
+['Transmission','Anellovirus spreads between individuals. It has been detected in blood and other body fluids, but the exact transmission routes are not completely understood.'],
+['Attachment','The viral capsid approaches and interacts with the host cell surface. The exact cellular receptor for anellovirus has not been established.'],
+['Entry / Penetration','The virus enters the host cell. The exact entry pathway and molecules involved are still being investigated.'],
+['Uncoating','The capsid opens or is removed, making the circular single-stranded DNA genome available to the host cell and nucleus.'],
+['Conversion to dsDNA','Host DNA synthesis machinery makes a complementary strand, converting circular ssDNA into double-stranded DNA.'],
+['Replication','Recombination-dependent replication (RDR) produces new viral DNA. The ORF2/ORF3-associated Rip protein, host DNA polymerase alpha, and the BTR complex are involved.'],
+['Protein production','Host RNA polymerase II makes viral mRNA. Host ribosomes translate the mRNA into viral proteins, including ORF1 capsid protein.'],
+['Assembly and maturation','ORF1 proteins assemble into the capsid and viral DNA is packaged. The anellovirus capsid contains 60 ORF1 subunits in a T=1 structure.'],
+['Release','New virions leave the host cell. Cell lysis is a described release route, although release mechanisms are not fully understood.']
+];
+const label=(x,y,w,t)=>`<rect class="bubble" x="${x}" y="${y}" width="${w}" height="24" rx="7"/><text class="lbl" x="${x+7}" y="${y+16}">${t}</text>`;
+const line=(x1,y1,x2,y2)=>`<path class="call" d="M${x1} ${y1} L${x2} ${y2}"/>`;
+const virus=(x,y,r=23)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#ed777e" stroke="#a83d61" stroke-width="3"/><circle r="${r-5}" fill="#f39ba0" stroke="#a83d61" stroke-width="2"/><path d="M-16 -15L-25 -23 M0 -23V-31 M17 -16L25 -24 M23 0L32 0 M-23 0L-32 0 M-15 17L-23 25 M15 17L23 25 M0 23V31" stroke="#a83d61" stroke-width="3"/><circle r="8" fill="#b9a1ef"/></g>`;
+const nucleus=(inside='')=>`<rect width="540" height="310" fill="#eeeaff"/><ellipse cx="270" cy="165" rx="155" ry="112" fill="#d3bdf2" stroke="#987bc6" stroke-width="5"/><text x="270" y="48" text-anchor="middle" class="lbl">HOST CELL NUCLEUS</text>${inside}`;
+function scene(i){
+if(i===0)return `<rect width="540" height="310" fill="#e7f1ff"/><circle cx="80" cy="150" r="63" fill="#eeb9b2"/><circle cx="460" cy="150" r="63" fill="#eeb9b2"/><path d="M80 210 Q45 250 35 310 M460 210 Q495 250 505 310" stroke="#eeb9b2" stroke-width="34" fill="none"/>${virus(265,153,26)}<path d="M165 150 H220 M310 150 H375" stroke="#4b78b8" stroke-width="4" stroke-dasharray="7 5"/><path d="M215 143L226 150L215 157 M365 143L376 150L365 157" stroke="#4b78b8" stroke-width="3" fill="none"/>${label(205,82,120,'Anellovirus')}${line(265,106,265,125)}${label(20,260,175,'Individual A → B')}`;
+if(i===1)return `<rect width="540" height="310" fill="#e8f1ff"/><path d="M0 210 Q130 160 270 205 T540 190 V310 H0Z" fill="#9bc4ec"/><path d="M0 210 Q130 160 270 205 T540 190" stroke="#4986c5" stroke-width="8" fill="none"/>${[65,150,250,350,450].map(x=>`<path d="M${x} 196 v-36 q0 -15 12 -15 q12 0 12 15 v36" fill="#54a6d9" stroke="#276aab" stroke-width="3"/>`).join('')}${virus(250,88)}${label(330,50,145,'Viral capsid ORF1')}${line(330,72,273,88)}${label(20,116,140,'Unknown receptor')}${line(160,130,174,177)}${label(335,245,165,'Host cell membrane')}${line(335,245,320,201)}`;
+if(i===2)return `<rect width="540" height="310" fill="#e8f1ff"/><path d="M0 70 Q110 50 180 105 Q215 135 250 105 Q300 55 360 95 Q430 130 540 70 V310 H0Z" fill="#8ab8e8" stroke="#4c8bc9" stroke-width="7"/><path d="M190 95 Q220 150 270 152 Q325 150 350 95" fill="#d9c8f4" stroke="#9b7acb" stroke-width="5"/>${virus(270,150,27)}${label(15,18,130,'Host membrane')}${line(145,42,190,92)}${label(355,165,130,'Virus entering')}${line(355,178,310,162)}${label(365,45,130,'Proposed uptake')}${line(365,65,330,110)}`;
+if(i===3)return nucleus(`<circle cx="270" cy="165" r="34" fill="none" stroke="#7848b7" stroke-width="6"/><path d="M270 131 C310 143 300 180 270 199 C240 180 230 143 270 131Z" fill="none" stroke="#7848b7" stroke-width="3"/>${label(24,90,115,'ORF1 capsid')}${line(139,103,202,132)}${label(350,190,130,'Circular ssDNA')}${line(350,202,304,174)}${label(25,255,100,'Nucleus')}`);
+if(i===4)return nucleus(`<path d="M170 160 C180 95 235 110 270 160 S360 225 370 160 S305 100 270 160 S190 220 170 160Z" fill="none" stroke="#7549b5" stroke-width="8"/><path d="M170 160 C180 95 235 110 270 160 S360 225 370 160 S305 100 270 160 S190 220 170 160Z" fill="none" stroke="#e1a7ec" stroke-width="3" stroke-dasharray="4 4"/><circle cx="205" cy="119" r="16" fill="#efa54e"/><circle cx="355" cy="203" r="16" fill="#efa54e"/>${label(20,76,130,'Host DNA polymerase')}${line(150,95,200,119)}${label(340,250,150,'Circular dsDNA')}${line(365,250,352,220)}`);
+if(i===5)return nucleus(`${[0,1,2,3,4].map(v=>`<circle cx="${150+v*60}" cy="${180+(v%2)*32}" r="21" fill="none" stroke="#7452b9" stroke-width="5"/><circle cx="${150+v*60}" cy="${180+(v%2)*32}" r="15" fill="none" stroke="#c3a4ed" stroke-width="2"/>`).join('')}<circle cx="160" cy="95" r="21" fill="#efa43e"/><circle cx="160" cy="95" r="10" fill="#f8ce78"/>${label(15,50,130,'ORF2/ORF3 Rip')}${line(145,72,158,85)}${label(335,60,180,'Host DNA polymerase α')}${line(335,85,300,135)}${label(355,250,140,'BTR complex')}${line(355,250,390,213)}${label(20,255,120,'New viral DNA')}`);
+if(i===6)return nucleus(`<path d="M100 145 Q150 100 200 145 T300 145 T400 145" fill="none" stroke="#7952bc" stroke-width="8"/><path d="M100 175 Q150 130 200 175 T300 175 T400 175" fill="none" stroke="#a68ad9" stroke-width="8"/><path d="M140 200 Q180 165 220 200 T300 200 T380 200" fill="none" stroke="#efa24b" stroke-width="6"/><ellipse cx="280" cy="235" rx="28" ry="17" fill="#55a6d6"/><circle cx="220" cy="85" r="12" fill="#eaa34d"/><circle cx="250" cy="85" r="12" fill="#eaa34d"/><circle cx="280" cy="85" r="12" fill="#eaa34d"/>${label(15,65,105,'Viral dsDNA')}${line(120,83,160,143)}${label(365,125,130,'Viral mRNA')}${line(365,145,325,183)}${label(15,245,150,'Host RNA polymerase II')}${line(165,250,215,215)}${label(345,250,135,'Host ribosome')}${line(345,260,305,238)}${label(350,45,130,'ORF1 proteins')}${line(350,65,292,85)}`);
+if(i===7)return nucleus(`${[0,1,2,3,4,5].map(v=>`<path d="M${145+(v%3)*37} ${135+Math.floor(v/3)*65} l10 -12 l17 5 l4 17 l-15 11 l-16 -7Z" fill="#ed777e" stroke="#ad4566" stroke-width="2"/>`).join('')}${virus(350,165,43)}<circle cx="350" cy="165" r="18" fill="none" stroke="#784bb7" stroke-width="5"/>${label(15,55,145,'ORF1 capsid proteins')}${line(160,77,180,136)}${label(345,75,155,'Mature virion')}${line(410,99,379,127)}${label(15,255,140,'Viral ssDNA genome')}${line(155,263,328,192)}`);
+return `<rect width="540" height="310" fill="#e8f1ff"/><path d="M0 40 Q120 0 220 70 Q255 105 250 155 Q240 210 300 250 V310 H0Z" fill="#91bde8" stroke="#4b8bc8" stroke-width="7"/><path d="M0 40 Q120 0 220 70 Q255 105 250 155 Q240 210 300 250" fill="none" stroke="#d5e9fa" stroke-width="15"/>${virus(330,100,25)}${virus(420,180,25)}${virus(350,250,23)}${virus(470,75,21)}${label(20,20,105,'Host cell')}${label(320,20,170,'New anellovirus virions')}${line(405,43,340,80)}${label(20,245,100,'Cell lysis')}${line(120,255,240,205)}`;
+}
+let current=0, playing=true, timer=null;
+function render(){let s=stages[current];document.getElementById('picture').innerHTML=scene(current);document.getElementById('stageNo').textContent=`STAGE ${current+1} OF 9`;document.getElementById('stageName').textContent=s[0];document.getElementById('progress').style.width=(current/8*100)+'%';document.getElementById('title').textContent=`${current+1}. ${s[0]}`;document.getElementById('description').textContent=s[1];}
+function advance(){current=current===8?0:current+1;render()}
+function start(){clearInterval(timer);playing=true;document.getElementById('play').textContent='Ⅱ Pause animation';timer=setInterval(advance,6000)}
+function pause(){clearInterval(timer);playing=false;document.getElementById('play').textContent='▶ Play animation'}
+document.getElementById('play').onclick=()=>playing?pause():start();
+document.getElementById('restart').onclick=()=>{current=0;render();start()};
+render();start();
+</script>
+</body>
+</html>
